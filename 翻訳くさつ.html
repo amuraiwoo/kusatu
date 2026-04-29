@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>草津語翻訳</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: sans-serif; background: #fdf5e6; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .card { background: #fff; width: 100%; max-width: 400px; padding: 20px; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); border: 4px solid #8b4513; }
+        h1 { color: #8b4513; font-size: 1.5rem; margin-top: 0; text-align: center; }
+        p { font-size: 0.8rem; color: #666; text-align: center; margin-bottom: 15px; }
+        textarea { width: 100%; height: 120px; padding: 12px; border: 2px solid #ddd; border-radius: 12px; font-size: 16px; resize: none; -webkit-appearance: none; }
+        .btn { width: 100%; background: #d2691e; color: white; border: none; padding: 15px; margin: 15px 0; border-radius: 50px; font-size: 1.2rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #8b4513; }
+        .btn:active { transform: translateY(3px); box-shadow: none; }
+        .res-label { font-size: 0.9rem; font-weight: bold; color: #8b4513; margin-bottom: 5px; }
+        #out { background: #f9f9f9; padding: 15px; border-radius: 12px; min-height: 80px; font-size: 1.3rem; line-height: 1.4; color: #333; border: 1px solid #eee; word-break: break-all; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>草津語 翻訳機</h1>
+    <p>〜カタコト・滑舌・語順崩壊〜</p>
+    
+    <textarea id="in" placeholder="ここ、日本語、書く、しなせ。"></textarea>
+    
+    <button class="btn" onclick="kusatsuGo()">翻訳しる！</button>
+    
+    <div class="res-label">【翻訳結果】</div>
+    <div id="out"></div>
+</div>
+
+<script>
+    function kusatsuGo() {
+        var val = document.getElementById('in').value;
+        if (!val) {
+            document.getElementById('out').innerText = "なにも、にゃい。";
+            return;
+        }
+
+        // --- 1. カタコト化 ---
+        var s = val;
+        s = s.replace(/[はをにが]/g, "、"); // 助詞を消してカタコト
+        s = s.replace(/です/g, "だふ");
+        s = s.replace(/ます/g, "ましゅ");
+        s = s.replace(/ください/g, "くれ、しる");
+        s = s.replace(/さい/g, "ふぁい");
+
+        // --- 2. 滑舌崩壊 ---
+        s = s.replace(/な/g, "にゃ");
+        s = s.replace(/た/g, "った");
+        s = s.replace(/さ/g, "しゃ");
+        s = s.replace(/ら/g, "らぁ");
+
+        // --- 3. 語順をメチャクチャにする ---
+        var words = s.split(/[、。！？\s\n]+/).filter(function(x){return x;});
+        words.sort(function(){ return 0.5 - Math.random(); });
+
+        // --- 4. 仕上げ（各単語に「っ」を混ぜる） ---
+        var result = words.map(function(w) {
+            // 短い単語の入れ替え（呂律エラー）
+            if(w.length > 2 && Math.random() > 0.4) {
+                var a = w.split("");
+                var i = Math.floor(Math.random() * (a.length - 1));
+                var t = a[i]; a[i] = a[i+1]; a[i+1] = t;
+                w = a.join("");
+            }
+            return "っ、" + w;
+        });
+
+        // 画面に表示
+        document.getElementById('out').innerText = result.join("、") + "……だ。";
+    }
+</script>
+
+</body>
+</html>
